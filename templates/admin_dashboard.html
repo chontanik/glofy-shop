@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+
+{% block title %}หน้าผู้ดูแลระบบ{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+    <h1 class="page-title" style="margin-bottom: 0;">หน้าผู้ดูแลระบบ - จัดการคำสั่งซื้อ</h1>
+    <a href="{{ url_for('admin_products') }}" class="btn-primary">จัดการสินค้า</a>
+</div>
+
+{% if orders %}
+<div class="table-container">
+    <table>
+        <thead>
+            <tr>
+                <th>รหัสคำสั่งซื้อ</th>
+                <th>ลูกค้า</th>
+                <th>วันที่ / เวลา</th>
+                <th>ยอดรวม</th>
+                <th>สถานะ</th>
+                <th>สลิป</th>
+                <th>การจัดการ</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for order in orders %}
+            <tr>
+                <td style="font-weight: 600;">#ORD-{{ "%04d" | format(order.id) }}</td>
+                <td>{{ order.user.username }}</td>
+                <td>{{ order.created_at.strftime('%d/%m/%Y %H:%M') }}</td>
+                <td style="font-weight: 600;">฿{{ "{:,.2f}".format(order.total_amount) }}</td>
+                <td>
+                    {% if order.status == 'pending' %}
+                    <span class="badge badge-pending">รอชำระเงิน</span>
+                    {% elif order.status == 'paid' %}
+                    <span class="badge badge-paid">รอตรวจสอบ</span>
+                    {% elif order.status == 'approved' %}
+                    <span class="badge badge-approved">อนุมัติแล้ว</span>
+                    {% elif order.status == 'rejected' %}
+                    <span class="badge badge-rejected">ถูกปฏิเสธ</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if order.payment_slip_url %}
+                    <a href="{{ order.payment_slip_url }}" target="_blank" class="btn-outline"
+                        style="padding: 0.25rem 0.5rem; font-size: 0.85rem;">ดูสลิป</a>
+                    {% else %}
+                    -
+                    {% endif %}
+                </td>
+                <td>
+                    {% if order.status == 'paid' or order.status == 'pending' %}
+                    <div style="display: flex; gap: 0.5rem;">
+                        <form action="{{ url_for('approve_order', id=order.id) }}" method="POST">
+                            <button type="submit" class="btn-success" title="อนุมัติ">
+                                <ion-icon name="checkmark-outline"></ion-icon>
+                            </button>
+                        </form>
+                        <form action="{{ url_for('reject_order', id=order.id) }}" method="POST">
+                            <button type="submit" class="btn-danger" title="ปฏิเสธ">
+                                <ion-icon name="close-outline"></ion-icon>
+                            </button>
+                        </form>
+                    </div>
+                    {% endif %}
+                </td>
+            </tr>
+            <tr>
+                <td colspan="7"
+                    style="background-color: #f8fafc; padding: 0.5rem 2rem; border-bottom: 2px solid var(--border-color);">
+                    <div style="font-size: 0.85rem; color: var(--text-secondary);">
+                        รายการ:
+                        {% for item in order.items %}
+                        {{ item.product.name }} (x{{ item.quantity }}){% if not loop.last %}, {% endif %}
+                        {% endfor %}
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<p class="text-center" style="color: var(--text-secondary); padding: 3rem;">ยังไม่มีคำสั่งซื้อ</p>
+{% endif %}
+
+{% endblock %}

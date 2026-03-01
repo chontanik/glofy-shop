@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+
+{% block title %}สมัครสมาชิก{% endblock %}
+
+{% block content %}
+<div class="form-container">
+    <h2 class="page-title">สมัครสมาชิก</h2>
+    <form method="POST" action="{{ url_for('register') }}">
+        <div class="form-group">
+            <label for="username">ชื่อผู้ใช้งาน</label>
+            <input type="text" id="username" name="username" class="form-control" required>
+        </div>
+        <div class="form-group">
+            <label for="password">รหัสผ่าน</label>
+            <input type="password" id="password" name="password" class="form-control" required>
+        </div>
+        <div class="form-group">
+            <label for="confirm_password">ยืนยันรหัสผ่าน</label>
+            <input type="password" id="confirm_password" name="confirm_password" class="form-control" required>
+        </div>
+        <button type="submit" class="btn-primary" style="width: 100%;">สมัครสมาชิก</button>
+    </form>
+    <p class="text-center mt-2">
+        มีบัญชีผู้ใช้แล้ว? <a href="{{ url_for('login') }}">เข้าสู่ระบบที่นี่</a>
+    </p>
+</div>
+{% endblock %}

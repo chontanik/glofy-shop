@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+
+{% block title %}ตะกร้าสินค้า{% endblock %}
+
+{% block content %}
+<h1 class="page-title">ตะกร้าสินค้า</h1>
+
+{% if cart_items %}
+<div class="table-container mb-1">
+    <table>
+        <thead>
+            <tr>
+                <th>สินค้า</th>
+                <th>ราคาต่อชิ้น</th>
+                <th style="text-align: center;">จำนวน</th>
+                <th>รวม</th>
+                <th>ลบ</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in cart_items %}
+            <tr>
+                <td>
+                    <div style="display: flex; align-items: center; gap: 1rem;">
+                        {% if item.product.image_url %}
+                        <img src="{{ item.product.image_url }}" alt="{{ item.product.name }}"
+                            style="width: 50px; height: 50px; object-fit: cover; border-radius: var(--radius-sm);">
+                        {% else %}
+                        <div
+                            style="width: 50px; height: 50px; background-color: #e2e8f0; border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center;">
+                            <ion-icon name="image-outline"></ion-icon>
+                        </div>
+                        {% endif %}
+                        <a href="{{ url_for('product_detail', id=item.product.id) }}"
+                            style="font-weight: 500; color: var(--text-primary);">{{ item.product.name }}</a>
+                    </div>
+                </td>
+                <td>฿{{ "{:,.2f}".format(item.product.price) }}</td>
+                <td style="text-align: center;">
+                    <form action="{{ url_for('update_cart', item_id=item.id) }}" method="POST"
+                        style="display: flex; align-items: center; justify-content: center; gap: 0.5rem;">
+                        <input type="number" name="quantity" value="{{ item.quantity }}" min="1" class="form-control"
+                            style="width: 60px; padding: 0.25rem; text-align: center;">
+                        <button type="submit" class="btn-outline" style="padding: 0.25rem 0.5rem;"><ion-icon
+                                name="checkmark-outline"></ion-icon></button>
+                    </form>
+                </td>
+                <td style="font-weight: 600;">฿{{ "{:,.2f}".format(item.product.price * item.quantity) }}</td>
+                <td>
+                    <form action="{{ url_for('remove_from_cart', item_id=item.id) }}" method="POST">
+                        <button type="submit" class="btn-danger"><ion-icon name="trash-outline"></ion-icon></button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="table-container"
+    style="padding: 2rem; display: flex; flex-direction: column; align-items: flex-end; gap: 1rem;">
+    <h3 style="font-size: 1.5rem;">ราคารวม: <span style="color: var(--primary-color);">฿{{ "{:,.2f}".format(total)
+            }}</span></h3>
+    <a href="{{ url_for('checkout') }}" class="btn-primary"
+        style="font-size: 1.1rem; padding: 0.8rem 2rem;">ดำเนินการสั่งซื้อ</a>
+</div>
+
+{% else %}
+<div class="text-center" style="padding: 4rem;">
+    <ion-icon name="cart-outline" style="font-size: 5rem; color: #cbd5e1; margin-bottom: 1rem;"></ion-icon>
+    <h3>ไม่มีสินค้าในตะกร้า</h3>
+    <p style="color: var(--text-secondary); margin-bottom: 2rem;">ไปเลือกซื้อสินค้ากันเลย</p>
+    <a href="{{ url_for('products') }}" class="btn-primary">เลือกซื้อสินค้า</a>
+</div>
+{% endif %}
+
+{% endblock %}

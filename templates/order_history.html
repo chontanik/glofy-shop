@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+
+{% block title %}ประวัติการสั่งซื้อ{% endblock %}
+
+{% block content %}
+<h1 class="page-title">ประวัติการสั่งซื้อ</h1>
+
+{% if orders %}
+<div class="table-container">
+    <table>
+        <thead>
+            <tr>
+                <th>รหัสคำสั่งซื้อ</th>
+                <th>วันที่สั่งซื้อ</th>
+                <th>ยอดรวม</th>
+                <th>สถานะ</th>
+                <th>สลิปชำระเงิน</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for order in orders %}
+            <tr>
+                <td style="font-weight: 600;">#ORD-{{ "%04d" | format(order.id) }}</td>
+                <td>{{ order.created_at.strftime('%d/%m/%Y %H:%M') }}</td>
+                <td style="font-weight: 600;">฿{{ "{:,.2f}".format(order.total_amount) }}</td>
+                <td>
+                    {% if order.status == 'pending' %}
+                    <span class="badge badge-pending">รอชำระเงิน</span>
+                    {% elif order.status == 'paid' %}
+                    <span class="badge badge-paid">รอตรวจสอบ</span>
+                    {% elif order.status == 'approved' %}
+                    <span class="badge badge-approved">ชำระเงินแล้ว/จัดส่งแล้ว</span>
+                    {% elif order.status == 'rejected' %}
+                    <span class="badge badge-rejected">ปฏิเสธ/ยกเลิก</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if order.payment_slip_url %}
+                    <a href="{{ order.payment_slip_url }}" target="_blank" class="btn-outline"
+                        style="padding: 0.25rem 0.5rem; font-size: 0.85rem;">ดูสลิป</a>
+                    {% else %}
+                    <span style="color: var(--text-secondary); font-size: 0.9rem;">ยังไม่ได้แนบ</span>
+                    {% endif %}
+                </td>
+            </tr>
+            <tr>
+                <td colspan="5" style="background-color: #f8fafc; padding: 1rem 2rem;">
+                    <div style="font-size: 0.9rem;">
+                        <span style="font-weight: 600;">รายการสินค้า:</span>
+                        <ul style="margin-top: 0.5rem; padding-left: 1.5rem; list-style-type: disc;">
+                            {% for item in order.items %}
+                            <li>{{ item.product.name }} (x{{ item.quantity }}) - ฿{{ "{:,.2f}".format(item.price_at_time
+                                * item.quantity) }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="text-center" style="padding: 4rem;">
+    <ion-icon name="receipt-outline" style="font-size: 5rem; color: #cbd5e1; margin-bottom: 1rem;"></ion-icon>
+    <h3>ไม่มีประวัติการสั่งซื้อ</h3>
+    <a href="{{ url_for('products') }}" class="btn-primary mt-2">เริ่มช้อปปิ้งเลย</a>
+</div>
+{% endif %}
+
+{% endblock %}

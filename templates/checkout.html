@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+
+{% block title %}สั่งซื้อสินค้า{% endblock %}
+
+{% block content %}
+<h1 class="page-title">สั่งซื้อสินค้า</h1>
+
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+    <!-- Order Summary -->
+    <div class="table-container" style="padding: 2rem; align-self: start;">
+        <h3 style="margin-bottom: 1.5rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem;">
+            สรุปคำสั่งซื้อ</h3>
+
+        {% for item in cart_items %}
+        <div
+            style="display: flex; justify-content: space-between; margin-bottom: 1rem; padding-bottom: 1rem; border-bottom: 1px solid #f1f5f9;">
+            <div style="display: flex; gap: 1rem;">
+                {% if item.product.image_url %}
+                <img src="{{ item.product.image_url }}" alt="{{ item.product.name }}"
+                    style="width: 50px; height: 50px; object-fit: cover; border-radius: var(--radius-sm);">
+                {% else %}
+                <div style="width: 50px; height: 50px; background-color: #e2e8f0; border-radius: var(--radius-sm);">
+                </div>
+                {% endif %}
+                <div>
+                    <h4 style="font-size: 1rem; margin-bottom: 0.25rem;">{{ item.product.name }}</h4>
+                    <span style="color: var(--text-secondary); font-size: 0.9rem;">จำนวน: {{ item.quantity }}</span>
+                </div>
+            </div>
+            <div style="font-weight: 600;">
+                ฿{{ "{:,.2f}".format(item.product.price * item.quantity) }}
+            </div>
+        </div>
+        {% endfor %}
+
+        <div
+            style="display: flex; justify-content: space-between; margin-top: 1.5rem; font-size: 1.25rem; font-weight: 700;">
+            <span>ยอดรวมทั้งสิ้น:</span>
+            <span style="color: var(--primary-color);">฿{{ "{:,.2f}".format(total) }}</span>
+        </div>
+    </div>
+
+    <!-- Payment Upload Form -->
+    <div class="table-container" style="padding: 2rem; align-self: start;">
+        <h3 style="margin-bottom: 1.5rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem;">
+            ชำระเงิน</h3>
+
+        <div
+            style="background-color: var(--bg-color); padding: 1.5rem; border-radius: var(--radius-md); margin-bottom: 1.5rem; text-align: center;">
+            <p style="margin-bottom: 0.5rem; font-weight: 500;">โอนเงินเข้าบัญชี:</p>
+            <p style="font-size: 1.2rem; font-weight: 700; color: var(--primary-color);">123-4-56789-0</p>
+            <p style="color: var(--text-secondary);">ธนาคารกสิกรไทย - บจก. กลอฟฟี่ ช้อป</p>
+        </div>
+
+        <form action="{{ url_for('checkout') }}" method="POST" enctype="multipart/form-data">
+            <div class="form-group">
+                <label for="payment_slip">แนบสลิปการโอนเงิน (ถ้ามี)</label>
+                <input type="file" id="payment_slip" name="payment_slip" class="form-control" accept="image/*">
+                <small
+                    style="color: var(--text-secondary); display: block; margin-top: 0.25rem;">สามารถแนบภายหลังได้ที่หน้าประวัติการสั่งซื้อ</small>
+            </div>
+
+            <button type="submit" class="btn-primary" style="width: 100%; font-size: 1.1rem; padding: 0.8rem;">
+                ยืนยันการสั่งซื้อ
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

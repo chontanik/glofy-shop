@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+
+{% block title %}หน้าแรก{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<div
+    style="background-color: var(--primary-light); border-radius: var(--radius-xl); padding: 4rem 2rem; text-align: center; margin-bottom: 3rem;">
+    <h1 style="font-size: 3rem; color: var(--primary-color); margin-bottom: 1rem;">ยินดีต้อนรับสู่ Glofy's Shop</h1>
+    <p style="font-size: 1.2rem; color: var(--text-secondary); margin-bottom: 2rem;">แหล่งรวมของใช้ทั่วไปคุณภาพดี
+        ดีไซน์ทันสมัย ตอบโจทย์ทุกไลฟ์สไตล์ของคุณ</p>
+    <a href="{{ url_for('products') }}" class="btn-primary" style="font-size: 1.1rem; padding: 0.8rem 2rem;">ช้อปเลย</a>
+</div>
+
+<!-- Recommended Products Section -->
+<h2 class="page-title">สินค้าแนะนำ</h2>
+
+{% if products %}
+<div class="product-grid">
+    {% for product in products %}
+    <div class="product-card">
+        {% if product.image_url %}
+        <img src="{{ product.image_url }}" alt="{{ product.name }}" class="product-image">
+        {% else %}
+        <div
+            style="height: 200px; background-color: #e2e8f0; display: flex; align-items: center; justify-content: center;">
+            <ion-icon name="image-outline" style="font-size: 3rem; color: #94a3b8;"></ion-icon>
+        </div>
+        {% endif %}
+        <div class="product-info">
+            <h3 class="product-title">{{ product.name }}</h3>
+            <p class="product-desc">{{ product.description }}</p>
+            <div class="product-price">฿{{ "{:,.2f}".format(product.price) }}</div>
+            <a href="{{ url_for('product_detail', id=product.id) }}" class="btn-outline"
+                style="text-align: center;">ดูรายละเอียด</a>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<p class="text-center" style="color: var(--text-secondary); padding: 3rem;">ไม่มีสินค้าแนะนำในขณะนี้</p>
+{% endif %}
+
+<div class="text-center mt-2" style="margin-top: 3rem;">
+    <a href="{{ url_for('products') }}" class="btn-primary">ดูสินค้าทั้งหมด</a>
+</div>
+{% endblock %}

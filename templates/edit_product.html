@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if product %}แก้ไขสินค้า{% else %}เพิ่มสินค้าใหม่{% endif %}{% endblock %}
+
+{% block content %}
+<div class="form-container" style="max-width: 800px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+        <h2 class="page-title" style="margin-bottom: 0;">{% if product %}แก้ไขสินค้า{% else %}เพิ่มสินค้าใหม่{% endif %}
+        </h2>
+        <a href="{{ url_for('admin_products') }}" class="btn-outline">กลับ</a>
+    </div>
+
+    <form method="POST" enctype="multipart/form-data">
+        <div class="form-group">
+            <label for="name">ชื่อสินค้า</label>
+            <input type="text" id="name" name="name" class="form-control" value="{{ product.name if product else '' }}"
+                required>
+        </div>
+
+        <div class="form-group">
+            <label for="description">รายละเอียดสินค้า</label>
+            <textarea id="description" name="description" class="form-control" rows="5"
+                required>{{ product.description if product else '' }}</textarea>
+        </div>
+
+        <div class="form-group">
+            <label for="price">ราคา (บาท)</label>
+            <input type="number" id="price" name="price" class="form-control" step="0.01"
+                value="{{ product.price if product else '' }}" required>
+        </div>
+
+        <div class="form-group">
+            <label for="image">อัปโหลดรูปภาพ (ถ้ามี)</label>
+            <input type="file" id="image" name="image" class="form-control" accept="image/*">
+            {% if product and product.image_url %}
+            <div style="margin-top: 1rem;">
+                <p style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 0.5rem;">รูปภาพปัจจุบัน:</p>
+                <img src="{{ product.image_url }}" alt="Current Image"
+                    style="max-width: 200px; border-radius: var(--radius-sm);">
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="form-group">
+            <label for="image_url">หรือใส่ลิงก์รูปภาพแทนการอัปโหลด (ถ้ามี)</label>
+            <input type="url" id="image_url" name="image_url" class="form-control"
+                value="{{ product.image_url if product and product.image_url.startswith('http') else '' }}">
+        </div>
+
+        <div class="form-group"
+            style="display: flex; align-items: center; gap: 0.5rem; margin-top: 1.5rem; margin-bottom: 2rem;">
+            <input type="checkbox" id="is_recommended" name="is_recommended" {% if product and product.is_recommended
+                %}checked{% endif %} style="width: 20px; height: 20px; cursor: pointer;">
+            <label for="is_recommended" style="margin-bottom: 0; cursor: pointer;">แสดงเป็นสินค้าแนะนำในหน้าแรก</label>
+        </div>
+
+        <button type="submit" class="btn-primary" style="width: 100%;">{% if product %}บันทึกการแก้ไข{% else
+            %}เพิ่มสินค้า{% endif %}</button>
+    </form>
+</div>
+{% endblock %}
